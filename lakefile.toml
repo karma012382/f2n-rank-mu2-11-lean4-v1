@@ -1,0 +1,11 @@
+name = "f2n_rank_mu2_11"
+version = "1.0.0"
+defaultTargets = ["Mu2Rank11"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "Mu2Rank11"

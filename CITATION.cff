@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+message: Please cite this software and its accompanying manuscript when using the results or formal proofs.
+title: "A Classification-Free Lower Bound μ₂(11) ≥ 32 and General Three-Axis Bounds for Finite-Field Multiplication"
+type: software
+authors:
+  - family-names: Kim
+    given-names: Kangsu
+    affiliation: "KΛRMA Research"
+    orcid: "https://orcid.org/0009-0003-3133-8151"
+    email: "KARMA082@proton.me"
+version: 1.0.0
+date-released: '2026-12-30'
+doi: 10.5281/zenodo.25778300
+repository-code: https://github.com/karma012382/f2n-rank-mu2-11-lean4-v1
+license: MIT
+keywords:
+  - bilinear complexity
+  - tensor rank
+  - finite fields
+  - binary linear codes
+  - Walsh-Hadamard transform
+  - Lean 4
+abstract: >-
+  We prove that the general (possibly asymmetric) bilinear complexity of
+  multiplication in F_{2^11} over F_2 satisfies mu_2(11) >= 32, improving on
+  the published lower bound 31. The proof uses no external code classification:
+  Walsh-Hadamard moment inequalities establish directly that every even binary
+  [32, 11, >= 12] linear code is doubly-even and contains the all-ones word,
+  which forces a 5-dimensional three-axis relation space with a twisted
+  fourth-power orbit obstruction. We also prove a general binary three-axis
+  rank inequality r + d_A + d_B + d_C >= 3n + 1 + [2 | n] for decompositions
+  whose three axes contain the all-ones word, without weight-divisibility
+  hypotheses, and a sharpened q-ary common-coordinate frame bound. The main
+  results are formalized in Lean 4.37.1 with Mathlib v4.37.1.
+
+
+  AI-Assistance Disclosure
+
+
+  This preprint has not been peer reviewed. Large language models (Claude Opus,
+  Gemini, and GPT/Codex) were used in proof search, exact-integer verification,
+  Lean 4 formalization, and drafting. KΛRMA Research directed the research, set
+  the verification standards, reviewed all results, and takes full
+  responsibility for the content.

@@ -1,0 +1,90 @@
+{
+  "title": "A Classification-Free Lower Bound μ₂(11) ≥ 32 and General Three-Axis Bounds for Finite-Field Multiplication",
+  "creators": [
+    {
+      "name": "Kim, Kangsu",
+      "affiliation": "KΛRMA Research",
+      "orcid": "0009-0003-3133-8151"
+    }
+  ],
+  "version": "1.0.0",
+  "upload_type": "software",
+  "description": "<p>Kangsu Kim, KΛRMA Research. Contact KARMA082@proton.me.</p><p>We prove that the general (possibly asymmetric) bilinear complexity of multiplication in F_{2^11} over F_2 satisfies mu_2(11) >= 32. To our knowledge, mu_2(11) >= 32 improves on the published lower bound 31. The proof uses no external code classification: Walsh-Hadamard moment inequalities establish directly that every even binary [32, 11, >= 12] linear code is doubly-even and contains the all-ones word, forcing a 5-dimensional three-axis relation space with a twisted fourth-power orbit obstruction. We also establish a general binary three-axis rank inequality r + d_A + d_B + d_C >= 3n + 1 + [2 | n] for decompositions whose three axes contain the all-ones word, without weight-divisibility hypotheses, and a sharpened q-ary common-coordinate frame bound. The archive contains the manuscript, Lean 4.37.1 proofs with Mathlib v4.37.1, a kernel replay script, and an exact integer Python verifier.</p><p>This preprint has not been peer reviewed. AI-Assistance Disclosure: Large language models (Claude Opus, Gemini, and GPT/Codex) were used in proof search, exact-integer verification, Lean 4 formalization, and drafting. KΛRMA Research directed the research, set the verification standards, reviewed all results, and takes full responsibility for the content.</p>",
+  "keywords": [
+    "bilinear complexity",
+    "tensor rank",
+    "finite field multiplication",
+    "binary linear codes",
+    "Walsh-Hadamard transform",
+    "Lean 4"
+  ],
+  "publication_date": "2026-12-30",
+  "related_identifiers": [
+    {
+      "identifier": "arXiv:1906.07456",
+      "scheme": "arxiv",
+      "relation": "cites"
+    },
+    {
+      "identifier": "arXiv:2602.09577",
+      "scheme": "arxiv",
+      "relation": "cites"
+    },
+    {
+      "identifier": "arXiv:2605.12295",
+      "scheme": "arxiv",
+      "relation": "cites"
+    },
+    {
+      "identifier": "arXiv:0802.3523",
+      "scheme": "arxiv",
+      "relation": "cites"
+    },
+    {
+      "identifier": "10.1006/jnth.2002.2793",
+      "scheme": "doi",
+      "relation": "cites"
+    },
+    {
+      "identifier": "10.1080/03081080802018083",
+      "scheme": "doi",
+      "relation": "cites"
+    },
+    {
+      "identifier": "10.1016/j.jco.2009.11.002",
+      "scheme": "doi",
+      "relation": "cites"
+    },
+    {
+      "identifier": "10.1070/RM9928",
+      "scheme": "doi",
+      "relation": "cites"
+    },
+    {
+      "identifier": "10.1016/0024-3795(78)90012-5",
+      "scheme": "doi",
+      "relation": "cites"
+    },
+    {
+      "identifier": "10.1016/0885-064X(88)90012-X",
+      "scheme": "doi",
+      "relation": "cites"
+    },
+    {
+      "identifier": "10.1007/BFb0087999",
+      "scheme": "doi",
+      "relation": "cites"
+    },
+    {
+      "identifier": "10.1109/TC.2005.49",
+      "scheme": "doi",
+      "relation": "cites"
+    },
+    {
+      "identifier": "https://www.codetables.de",
+      "scheme": "url",
+      "relation": "cites"
+    }
+  ],
+  "license": "MIT"
+}

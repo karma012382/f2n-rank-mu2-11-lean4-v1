@@ -1,0 +1,483 @@
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage[section]{placeins}
+\usepackage[hidelinks,pdfencoding=auto,psdextra]{hyperref}
+\hypersetup{
+  pdftitle={A Classification-Free Lower Bound mu2(11) >= 32 and General Three-Axis Bounds for Finite-Field Multiplication},
+  pdfauthor={Kangsu Kim (K\textLambda RMA Research)}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\qbinom}[2]{\begin{bmatrix}#1 \\ #2\end{bmatrix}_q}
+
+\title{A Classification-Free Lower Bound \texorpdfstring{$\mu_2(11) \ge 32$}{mu2(11) >= 32} and General Three-Axis Bounds for Finite-Field Multiplication}
+\author{Kangsu Kim\\
+\small K$\Lambda$RMA Research \quad $\cdot$ \quad ORCID: \href{https://orcid.org/0009-0003-3133-8151}{0009-0003-3133-8151} \quad $\cdot$ \quad \texttt{KARMA082@proton.me}}
+\date{30 December 2026 \quad $\cdot$ \quad Version 1.0.0 \quad $\cdot$ \quad DOI: \href{https://doi.org/10.5281/zenodo.25778300}{10.5281/zenodo.25778300}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $\mu_q(n)$ denote the general (possibly asymmetric) bilinear complexity of multiplication in $\F_{q^n}$ over $\F_q$. We prove that $\mu_2(11) \ge 32$. To our knowledge, $\mu_2(11) \ge 32$ improves on the published lower bound $31$. Single-axis coding bounds stop at the minimum length $N_2(11,11) = 31$ of a binary $[r,11,\ge 11]_2$ linear code, which is attained by the primitive narrow-sense BCH $[31,11,11]_2$ code. To surpass this barrier without invoking any external code classification, we prove directly via Walsh--Hadamard second, third, and fourth moment inequalities that every even binary $[32,11,\ge 12]_2$ linear code is doubly-even and contains the all-ones word. Applying this structural theorem to all three axes of a length-$31$ trilinear trace decomposition forces a $5$-dimensional relation subspace invariant under a twisted fourth-power map of order dividing $11$ with no nonzero fixed point, contradicting $2^5 - 1 \equiv 9 \pmod{11}$.
+
+Beyond degree $11$, we prove a binary three-axis rank inequality $r + d_A + d_B + d_C \ge 3n + 1 + [2 \mid n]$ for decompositions whose three axes contain the all-ones word, without weight-divisibility hypotheses, where $d_A, d_B, d_C$ are the $\F_2$-ranks of the three self-inner-product Gram maps; we sharpen the general $q$-ary common-coordinate slice bound by counting linearly independent frames inside defect kernels; and we exhibit explicit flip-free tower decompositions of ranks $30$ and $42$ for $\F_{2^9}$ and $\F_{2^{12}}$, accompanied by exact integer interpolation cost bounds for genus-$0$ and genus-$1$ place menus. The lower bound $\mu_2(11) \ge 32$, the finite-field slice reciprocal identity, the binary three-axis rank inequality, and the degree-$9$ and degree-$12$ tower tensor identities are formalized in Lean~4.37.1 with Mathlib~v4.37.1 using only the three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), and the $q$-ary common-coordinate frame bound is formalized in Lean~4.37.1 with the finite-field linear Kneser inequality of Section~\ref{sec:kneser} as the hypothesis \texttt{HLX k L}.
+\end{abstract}
+
+\section{Introduction and Summary of Results}
+
+Let $k = \F_q$ be a finite field of order $q$, let $L = \F_{q^n}$ be its extension of degree $n \ge 1$, and let $T = \Tr_{L/k} : L \to k$ be the field trace. A bilinear multiplication decomposition of length $r$ over $k$ consists of $k$-linear maps $A, B : L \to k^r$ and output vectors $c_1, \dots, c_r \in L$ satisfying
+\[
+  xy = \sum_{i=1}^r A_i(x) B_i(y) c_i \qquad \text{for all } x, y \in L.
+\]
+The bilinear complexity (tensor rank) $\mu_q(n)$ is the minimum length $r$ of such a decomposition, with no requirement that $A = B$. Because the trace pairing $(u,v) \mapsto T(uv)$ is nondegenerate on $L$, setting $C_i(z) = T(c_i z)$ yields the symmetric three-axis trilinear form
+\[
+  \sum_{i=1}^r A_i(x) B_i(y) C_i(z) = T(xyz) \qquad \text{for all } x, y, z \in L.
+\]
+Every property derived from this trilinear identity applies equally to all three axes $A$, $B$, and $C$, even when $A \ne B$.
+
+Fixing any nonzero $x \in L$, the map $y \mapsto (B_i(y))_{i \in \supp A(x)}$ is injective, so each of the three linear maps $A, B, C : L \to k^r$ generates a linear $[r, n, \ge n]_q$ code \cite{BrockettDobkin1978}. Letting $N_q(n, n)$ denote the minimum length of a linear $[r, n, \ge n]_q$ code, one has $\mu_q(n) \ge N_q(n, n) \ge \sum_{i=0}^{n-1} \lceil n / q^i \rceil \ge 2n - 1$. For $q = 2$ and $n = 11$, the primitive binary BCH code has parameters $[31, 11, 11]_2$, whereas no $[30, 11, 11]_2$ code exists \cite{Grassl2007}, so $N_2(11, 11) = 31$ and single-axis distance bounds cannot exceed $31$. Table~\ref{tab:bounds} summarizes the resulting bounds for $1 \le n \le 12$.
+
+\begin{table}[ht]
+\centering
+\caption{Known bounds for general binary bilinear complexity $\mu_2(n)$ ($1 \le n \le 12$), compared with \cite{KMW2026,Ballet2021,CenkOzbudak2010,Chudnovsky1988,Montgomery2005,Dumas2026,CotardoZullo2026}.}
+\label{tab:bounds}
+\small
+\begin{tabular}{@{}rrrl@{}}
+\toprule
+Degree $n$ & Published & Updated & Notes \\
+\midrule
+$1$ & $1$ & $1$ & Scalar multiplication \\
+$2,3,4,5,6$ & $3,6,9,13,15$ & $3,6,9,13,15$ & Exact values \cite{Chudnovsky1988,Montgomery2005,Ballet2021} \\
+$7$ & $21$ & $21$ & Exact value \cite{KMW2026} \\
+$8$ & $24$ & $24$ & Exact value \cite{KMW2026} \\
+$9$ & $26\text{--}30$ & $26\text{--}30$ & Upper bound {\cite[Table~1]{CenkOzbudak2010}}; $30$-term tower (Section~\ref{sec:towers}) \\
+$10$ & $28\text{--}33$ & $28\text{--}33$ & Upper bound {\cite[Table~1]{CenkOzbudak2010}} \\
+$11$ & $31\text{--}39$ & $\mathbf{32\text{--}39}$ & Lower bound Theorem~\ref{thm:mu11}; upper bound {\cite[Table~1]{CenkOzbudak2010}} \\
+$12$ & $34\text{--}42$ & $34\text{--}42$ & Upper bound {\cite[Table~1]{CenkOzbudak2010}}; $42$-term tower (Section~\ref{sec:towers}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The paper is organized as follows. Section~\ref{sec:common} develops common-coordinate slice defects over arbitrary finite fields, proves the finite-field linear Kneser inequality, and establishes the sharpened Gaussian-binomial frame bound (Theorem~\ref{thm:frame}). Section~\ref{sec:threeaxis} proves the general binary three-axis rank inequality for decompositions whose three axes contain the all-ones word, without weight-divisibility hypotheses (Theorem~\ref{thm:gram}), and presents the divisible-frame threshold and orbit obstruction. Section~\ref{sec:code32} proves directly via Walsh--Hadamard moment bounds that every even binary $[32, 11, \ge 12]_2$ code is doubly-even and contains $\one$ (Theorem~\ref{thm:code32}). Section~\ref{sec:mu11} combines these ingredients to prove $\mu_2(11) \ge 32$ (Theorem~\ref{thm:mu11}). Section~\ref{sec:towers} presents the explicit flip-free tower decompositions for $\F_{2^9}$ and $\F_{2^{12}}$ and the genus-$0$/$1$ interpolation menu table, and Section~\ref{sec:formal} summarizes the Lean~4.37.1 formalization and exact-integer verification.
+
+\section{Common-Coordinate Slice Defects over Arbitrary Finite Fields}
+\label{sec:common}
+
+Let $k = \F_q$ and $L = \F_{q^n}$, and write $B_i(y) = T(b_i y)$ and $C_i(z) = T(c_i z)$ for $b_i, c_i \in L$.
+
+\subsection{Slice Defects and Reciprocal Identities}
+
+For $x \in L^\times$, let $S = \supp A(x)$ and $s = |S|$. Define $B_S : L \to k^S$ by $B_S(y) = (T(b_j y))_{j \in S}$ and $C_{S,x} : k^S \to L$ by $C_{S,x}(v) = x^{-1} \sum_{i \in S} A_i(x) c_i v_i$. The multiplication identity states that $C_{S,x} B_S = \mathrm{id}_L$, so $B_S$ is injective, $s \ge n$, and all three axes are $[r, n, \ge n]_q$ codes (\texttt{distance}). Moreover $P_x = B_S C_{S,x}$ is idempotent with $\im(I_S - P_x) = \ker C_{S,x}$, so
+\[
+  \rank(I_S - P_x) = s - n
+\]
+(\texttt{Common.splitDefect}). When $s = n$, $B_S$ is bijective (\texttt{basis\_slice}), $P_x = I_S$, and reversing the square inverse yields the reciprocal trace identity (\texttt{reciprocal}):
+\begin{equation}
+  A_i(x)\, T(b_j c_i / x) = \delta_{ji} \qquad (i, j \in S).
+  \label{eq:recip}
+\end{equation}
+
+Fix a nonempty coordinate subset $J \subseteq \{1,\dots,r\}$ of size $t = |J|$, nonzero values $\delta \in (k^\times)^J$, and an integer $h \ge 0$. Set
+\[
+  X = \{x \in L^\times : A(x)|_J = \delta,\ \wt(A(x)) \le n + h\}.
+\]
+For $t > n + h$, $X$ is empty. Let $B = B_J : L \to k^J$, $C(v) = \sum_{i \in J} \delta_i c_i v_i$, and $R(z) = B M_z C : k^J \to k^J$, where $M_z$ is multiplication by $z$ on $L$. Compressing $I_S - P_x$ via coordinate inclusion $k^J \hookrightarrow k^S$ and projection $k^S \twoheadrightarrow k^J$ cannot increase rank (\texttt{Mu2Rank11.Common.compress}), giving
+\[
+  E_x := I_t - R(x^{-1}), \qquad \rank E_x \le h, \qquad \rank R(x^{-1} - y^{-1}) \le 2h \quad (x, y \in X).
+\]
+When $X \ne \varnothing$ and $d := t - h > 0$, the subspaces $U = \langle b_j : j \in J \rangle$ and $V = \langle c_i : i \in J \rangle$ each have dimension at least $d$, and $\dim_k \ker E_x \ge d$ for every $x \in X$ (\texttt{Mu2Rank11.Common.fixedRank}).
+
+\subsection{Product-Space Dimension Bound for Finite Field Extensions}
+\label{sec:kneser}
+
+For integers $1 \le u, v \le n$, define
+\[
+  D_n(u, v) := \min_{e \mid n} e\bigl(\lceil u/e \rceil + \lceil v/e \rceil - 1\bigr), \qquad D_n(u) := D_n(u, u),
+\]
+with $D_n(u,v) = 0$ whenever $u \le 0$ or $v \le 0$.
+
+\begin{proposition}[Finite-field linear Kneser inequality \cite{HouLeungXiang2002}, {\cite[Theorem~1.2]{EliahouLecouvey2009}}]
+\label{prop:kneser}
+Let $U, V \subseteq L = \F_{q^n}$ be nonzero $k$-subspaces of dimensions $u$ and $v$, and let $P = \langle UV \rangle_k$ be the $k$-linear span of $\{uv : u \in U, v \in V\}$. Then $\dim_k P \ge D_n(u, v)$.
+\end{proposition}
+
+\begin{proof}
+Let $H = \{a \in L : aP \subseteq P\}$ be the stabilizer of $P$. Since $P \ne 0$ and multiplication by a nonzero field element is injective, $H$ is an intermediate subfield $k \subseteq H \subseteq L$ of degree $e = [H : k] \mid n$. Replacing $U$ and $V$ by $\langle HU \rangle$ and $\langle HV \rangle$ leaves $P$ unchanged and raises their $k$-dimensions to multiples of $e$ at least $e\lceil u/e \rceil$ and $e\lceil v/e \rceil$. It therefore suffices to prove $\dim_k U + \dim_k V \le \dim_k P + e$ for arbitrary nonzero $U, V \subseteq L$.
+
+Extend scalars to an algebraic closure $\bar{k}$ of $k$. Since $k$ is perfect, $L \otimes_k \bar{k} \cong \bar{k}^n$ via the $n$ distinct embeddings $\sigma_1, \dots, \sigma_n : L \hookrightarrow \bar{k}$, preserving $\dim U$, $\dim V$, $\dim P$, and the stabilizer dimension $e = \dim\{a \in L \otimes_k \bar{k} : a P_{\bar{k}} \subseteq P_{\bar{k}}\}$. Choose matrices over $\bar{k}$ whose row spaces are $U_{\bar{k}}$ and $V_{\bar{k}}$, and let $a_i, b_i$ denote their $i$-th columns ($1 \le i \le n$). Every nonzero element of $L$ has all $n$ conjugates nonzero, so each $a_i$ and $b_i$ is nonzero. The row space $P_{\bar{k}}$ is spanned by the rows of the matrix with columns $z_i = a_i \otimes b_i$, so $\dim P = \rank\{z_1, \dots, z_n\}$.
+
+Fix a column basis $B \subseteq \{1, \dots, n\}$ for $\{z_1, \dots, z_n\}$ with $|B| = \dim P$, and initialize a partition of $B$ into $|B|$ singletons. For each non-basis index $i \notin B$, expand $z_i = \sum_{j \in B} \gamma_{ij} z_j$ and merge all current blocks containing any $j \in B$ with $\gamma_{ij} \ne 0$, assigning $i$ to the merged block. A diagonal multiplier $(\lambda_1, \dots, \lambda_n) \in \bar{k}^n$ preserves $P_{\bar{k}}$ if and only if it preserves every linear relation among $z_1, \dots, z_n$, which holds if and only if $\lambda_i = \lambda_j$ whenever $\gamma_{ij} \ne 0$. Hence the final number of blocks equals $e$.
+
+We maintain the invariant that every block $M$ satisfies
+\[
+  \dim \langle a_j : j \in M \rangle + \dim \langle b_j : j \in M \rangle \le |M \cap B| + 1.
+\]
+This holds initially since $1 + 1 \le 1 + 1$ for every singleton $\{j\} \subseteq B$. When a new column $z_i$ meets $b$ existing blocks $M_1, \dots, M_b$, write $z_i = \sum_{r=1}^b Z_r$ where each $Z_r = \sum_{j \in M_r \cap B} \gamma_{ij} z_j$ is nonzero. The block-diagonal tensor $\bigoplus_{r=1}^b Z_r$ in $\bigl(\bigoplus_{r=1}^b A_r\bigr) \otimes \bigl(\bigoplus_{r=1}^b B_r\bigr)$, where $A_r = \langle a_j : j \in M_r \rangle$ and $B_r = \langle b_j : j \in M_r \rangle$, has rank at least $b$. Under the natural surjections $\bigoplus_r A_r \to \sum_r A_r$ and $\bigoplus_r B_r \to \sum_r B_r$, with kernel dimensions $\ell_1$ and $\ell_2$, the image is the rank-$1$ tensor $z_i$, so $\ell_1 + \ell_2 \ge b - 1$. Contracting $z_i = a_i \otimes b_i$ against linear functionals shows $a_i \in \sum_r A_r$ and $b_i \in \sum_r B_r$. Hence
+\begin{align*}
+  \dim\Bigl(\sum_{r=1}^b A_r\Bigr) + \dim\Bigl(\sum_{r=1}^b B_r\Bigr)
+  &= \sum_{r=1}^b (\dim A_r + \dim B_r) - (\ell_1 + \ell_2) \\
+  &\le \sum_{r=1}^b (|M_r \cap B| + 1) - (b - 1)
+   = \Bigl|\bigcup_{r=1}^b M_r \cap B\Bigr| + 1.
+\end{align*}
+Summing the final block inequalities over all $e$ blocks yields $\dim U + \dim V \le |B| + e = \dim P + e$. Applying this to $\langle HU \rangle$ and $\langle HV \rangle$ completes the proof.
+\end{proof}
+
+\subsection{Sharpened Frame-Counting Bound}
+
+Let $F_q(m, a) := \prod_{i=0}^{a-1} (q^m - q^i)$ be the number of ordered linearly independent $a$-frames in $\F_q^m$ (with $F_q(m, 0) = 1$). Since $\ker R = \langle UV \rangle^{\perp_T}$, each value of $R(x^{-1})$ has at most $q^{n - D_n(d)}$ preimages (\texttt{Common.compatibility}, with the conclusion of Proposition~\ref{prop:kneser} as the Lean hypothesis \texttt{Stabilized}), yielding the matrix-ball bound
+\begin{equation}
+  |X| \le q^{n - D_n(t - h)} \sum_{j=0}^{\min(t, h)} \frac{F_q(t, j)^2}{F_q(j, j)}.
+  \label{eq:ball}
+\end{equation}
+Double counting linearly independent $a$-frames in $\ker E_x$ sharpens \eqref{eq:ball} (\texttt{Common.frameBound}, with Proposition~\ref{prop:kneser} as the Lean hypothesis \texttt{HLX k L}).
+
+\begin{theorem}
+\label{thm:frame}
+Assume $X \ne \varnothing$, $d = t - h > 0$, $u = \dim_k U$, and $1 \le a \le d$. Then
+\begin{equation}
+  |X|\, F_q(d, a) \le F_q(t, a)\, q^{n - D_n(u, a)}.
+  \label{eq:frame}
+\end{equation}
+In particular, setting $a = d$ and using $u \ge d$ gives
+\begin{equation}
+  |X| \le \qbinom{t}{d} q^{n - D_n(d)}, \qquad \qbinom{t}{d} := \frac{F_q(t, d)}{F_q(d, d)}.
+  \label{eq:qbinom}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Every $x \in X$ satisfies $\dim_k \ker E_x \ge d$, so $\ker E_x$ contains at least $F_q(d, a)$ ordered linearly independent $a$-frames in $k^J$. Conversely, fix an ordered linearly independent $a$-frame $(v_1, \dots, v_a)$ in $k^J$. If some $y \in X$ fixes all $v_i$, then $B M_{y^{-1}} C(v_i) = v_i$, so the vectors $w_i = C(v_i) \in L$ are linearly independent. Any $x \in X$ fixing all $v_i$ satisfies $B(x^{-1} w_i) = v_i$ for $1 \le i \le a$; the homogeneous kernel consists of all $z \in L$ orthogonal under $T$ to $\langle U \cdot \langle w_1, \dots, w_a \rangle \rangle$, which has dimension at most $n - D_n(u, a)$ by Proposition~\ref{prop:kneser}. Double counting pairs $(x, (v_1, \dots, v_a))$ yields \eqref{eq:frame}, and setting $a = d$ yields \eqref{eq:qbinom}.
+\end{proof}
+
+For $0 < h < t$, every $d$-dimensional subspace of $k^J$ is the kernel of at least one matrix of rank $h$, and the zero matrix also contributes $1$ to \eqref{eq:ball}, so $\qbinom{t}{d}$ is strictly smaller than the sum in \eqref{eq:ball}. Exact integer evaluation in \texttt{verify.py} confirms strict improvement across all $1{,}144$ tuples with $h > 0$ among the $1{,}456$ cases $2 \le q \le 5$, $1 \le t \le n \le 12$, $0 \le h < t$; for $q = 2, t = 5, h = 1$, the bound drops from $3{,}848$ to $124$ ($n = 9$), from $30{,}784$ to $992$ ($n = 10$), from $15{,}392$ to $496$ ($n = 11$), and from $246{,}272$ to $7{,}936$ ($n = 12$).
+
+\section{Three-Axis Relation Spaces and Rank Inequalities in Characteristic~2}
+\label{sec:threeaxis}
+
+Throughout this section let $k = \F_2$, $L = \F_{2^n}$, and let $\cdot$ denote the standard dot product on $\F_2^r$.
+
+\subsection{General Binary Three-Axis Rank Inequality}
+
+Suppose all three axes of a length-$r$ multiplication decomposition contain $\one \in \F_2^r$, with preimages $u, v, w \in L^\times$. Replacing $x, y, z$ by $ux, vy, wz$ and setting $\lambda = uvw \ne 0$ and $P(t) = T(\lambda t)$ normalizes the decomposition to
+\[
+  A(1) = B(1) = C(1) = \one, \qquad \sum_{i=1}^r A_i(x) B_i(y) C_i(z) = P(xyz).
+\]
+Then $A(x) \cdot B(y) = A(x) \cdot C(y) = B(x) \cdot C(y) = P(xy)$ and $A(x) \cdot \one = B(x) \cdot \one = C(x) \cdot \one = P(x)$. No assumption is made on $P(1) = r \bmod 2$. Define the self-inner-product Gram maps $G_A, G_B, G_C : L \to L^*$ by $G_A(x)(y) = A(x) \cdot A(y)$ (and similarly for $B, C$), let $d_A, d_B, d_C$ be their $\F_2$-ranks, and let $K = \ker(A + B + C)$ with $k_0 = \dim_{\F_2} K$.
+
+\begin{theorem}[\texttt{Mu2Rank11.Units.half}, \texttt{Units.gram}, \texttt{Units.defect\_bound}]
+\label{thm:gram}
+For any decomposition whose three axes contain the all-ones word, without weight-divisibility hypotheses or parity assumptions on $r$,
+\begin{equation}
+  2k_0 + 1 \le n, \qquad 4n \le r + d_A + d_B + d_C + 2k_0,
+  \label{eq:gram}
+\end{equation}
+and consequently
+\begin{equation}
+  r + d_A + d_B + d_C \ge 3n + 1 + [2 \mid n].
+  \label{eq:defect}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+For $x \in K$, dotting $A(x) + B(x) + C(x) = 0$ with $\one$ gives $P(x) = 0$. For $x, y \in K$, set $U = A(x) B(x)$ (coordinatewise product). Substituting $C(x) = A(x) + B(x)$ into the trilinear identity at $(y, x, x)$ and $(x, y, x)$ yields
+\[
+  U \cdot A(y) + P(xy) = P(x^2 y) = U \cdot B(y) + P(xy),
+\]
+so $U \cdot A(y) = U \cdot B(y)$, and adding gives $P(x^2 y) = U \cdot C(y) = 0$. Hence $\lambda K^2 \subseteq K^{\perp_T}$, and also $\lambda \in K^{\perp_T}$ since $P(K) = 0$. If $\lambda \in \lambda K^2$, then $1 \in K^2$, hence $1 \in K$ by bijectivity of squaring; then $A(1) + B(1) + C(1) = \one = 0$, contradicting $\lambda \ne 0$ via $P(z) = A(1) \cdot B(z) = 0$. Thus $\lambda K^2 \subsetneq K^{\perp_T}$, giving $k_0 + 1 \le n - k_0$, i.e., $2k_0 + 1 \le n$.
+
+Next set $S(x, y, z) = A(x) + B(y) + C(z)$, $D = A + B + C$, $U_{\mathrm{gr}} = \im G_A \oplus \im G_B \oplus \im G_C$ (of dimension $d_A + d_B + d_C$), $M(x, y, z) = (G_A x, G_B y, G_C z) \in U_{\mathrm{gr}}$, and $\Sigma(f_1, f_2, f_3) = f_1 + f_2 + f_3 \in L^*$. Because cross-axis dot products cancel in pairs in characteristic $2$,
+\[
+  S(x, y, z) \cdot D(t) = (\Sigma(M(x, y, z)))(t) \qquad \text{for all } x, y, z, t \in L.
+\]
+Hence $M(\ker S) \subseteq \ker \Sigma$. If $(x, y, z) \in \ker S \cap \ker M$, dotting $A(x) + B(y) + C(z) = 0$ with $A(t)$ and $B(t)$ and using $G_A x = G_B y = 0$ yields $P((y+z)t) = P((x+z)t) = 0$ for all $t \in L$, so $x = y = z \in K$. Therefore $\dim \ker S \le \dim \ker \Sigma + k_0$, giving $3n \le \rank S + \dim \ker \Sigma + k_0$. Dually, for $\mathcal{L} : L \to U_{\mathrm{gr}}^*$ defined by $\Sigma^*$ composed with $L \hookrightarrow L^{**}$, we have $D(\ker \mathcal{L}) \subseteq (\im S)^\perp$ and $\rank \mathcal{L} \le \rank \Sigma$, so $n \le r - \rank S + \rank \Sigma + k_0$. Adding the two bounds gives \eqref{eq:gram}, and combining \eqref{eq:gram} with $2k_0 \le n - 1 - [2 \mid n]$ yields \eqref{eq:defect}.
+\end{proof}
+
+\begin{remark}[Boundary examples in degree $3$]
+In $L = \F_2[u]/(u^3 + u^2 + 1)$ with $P(a + bu + cu^2) = a + c$, enumerating the $32$ admissible odd-mask triples yields a $9$-term decomposition (\texttt{mask = 315630602}, verified in \texttt{verify.py}) with $A(1) = B(1) = C(1) = \one$, $d_A = d_B = d_C = 1$, first-axis weight profile $(0, 9, 6, 3, 5, 4, 3, 6)$, and $u \in K$ with $P(u^2) = 1$, confirming that $P(K^2) = 0$ is not required for \eqref{eq:gram}--\eqref{eq:defect}. Adding the four zero-sum triples $(a, 1, 1)$ ($a \in \{1, 3, 5, 7\}$) preserves the multiplication identity while increasing $d_A$, showing that all-ones words alone do not force $d_A = 1$. Removing all-ones words permits the $6$-term $\F_8$ decomposition of Section~\ref{sec:towers}, below $3n - 2 = 7$.
+\end{remark}
+
+\subsection{Divisible Three-Axis Frames and Orbit Obstructions}
+
+Now assume $r \equiv 3 \pmod 4$ and that each of the three axes contains $\one$ and has every codeword weight congruent to $0$ or $3 \pmod 4$. Since $\wt(u+v) + 2\wt(uv) = \wt(u) + \wt(v)$, every word satisfies $\wt(A(x)) \equiv 3 P(x) \pmod 4$, forcing $A(x) \cdot A(y) = P(x) P(y)$ (and similarly for $B, C$), so $d_A = d_B = d_C = 1$. Moreover, for $x \in K$, all three words $A(x), B(x), C(x)$ have weights divisible by $4$ and satisfy $A(x) + B(x) = C(x)$, forcing $P(x^2) = A(x) \cdot B(x) = 0$.
+
+\begin{proposition}[\texttt{Mu2Rank11.Frame.threshold}, \texttt{Frame.orbit}]
+\label{prop:orbit}
+Under the above divisibility hypotheses, $r \ge 3n - 2$. At equality $r = 3n - 2$, one has $2k_0 + 1 = n$, and the twisted fourth-power map $\sigma(x) = \lambda x^4$ preserves $K$. If in addition $n = p^a$ is an odd prime power, then
+\begin{equation}
+  2^{(n-1)/2} \equiv 1 \pmod p.
+  \label{eq:orbit}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+At $r = 3n - 2$, Theorem~\ref{thm:gram} gives $2k_0 + 1 = n$, and since $P(K^2) = 0$, $P(K^2 K) = 0$, and $P(1) = 1$, we have $K = (K^2)^{\perp_P} \cap \ker P$. Because $T(t^2) = T(t)$, every $x, y \in K$ satisfies $P(\lambda x^4) = T((\lambda x^2)^2) = P(x^2) = 0$ and $P(\lambda x^4 y^2) = T((\lambda x^2 y)^2) = P(x^2 y) = 0$, so $\sigma(x) = \lambda x^4 \in K$. For odd $n$, $3 \mid (2^n + 1)$, so $\phi(x) = \lambda x^3$ is bijective on $L$ and satisfies $\phi(\sigma(x)) = \phi(x)^4$, whence $\sigma^n = \mathrm{id}_K$. Any nonzero fixed point $x \in K \setminus \{0\}$ of $\sigma$ satisfies $\lambda x^3 = 1$, giving $0 = P(x^3) = T(1) = 1$, a contradiction. Thus $0$ is the unique fixed point of $\sigma$ on $K$; when $n = p^a$, all nonzero orbits have lengths divisible by $p$, giving $2^{k_0} - 1 \equiv 0 \pmod p$.
+\end{proof}
+
+More generally, for any odd $n$, letting $\rho^3 = \lambda$ and $L_0 = \rho K \subseteq H_0 = \ker T$ produces a Frobenius-invariant self-orthogonal subspace $L_0 = L_0^\perp$ in $H_0$. Since Frobenius acts on $H_0$ with squarefree characteristic polynomial $(X^n - 1)/(X - 1)$ and $H_0 / L_0$ is dual to $L_0$, no irreducible factor of $(X^n - 1)/(X - 1)$ over $\F_2$ can be self-reciprocal; equality is therefore impossible whenever some prime $p \mid n$ has even multiplicative order $\operatorname{ord}_p(2)$. At $n = 7$ ($\operatorname{ord}_7(2) = 3$), $K = \ker(x \mapsto x + x^2 + x^8)$ in $\F_2[t]/(t^7 + t + 1)$ is an $8$-element Frobenius-invariant subspace with $T(K) = T(K^2 K) = 0$, so the orbit condition alone does not obstruct $r = 19$ in degree $7$.
+
+\section{Classification-Free Structure of Even Binary \texorpdfstring{$[32, 11, \ge 12]$}{[32, 11, >= 12]} Codes}
+\label{sec:code32}
+
+For any linear map $a : V \to \F_2^m$ on a finite $\F_2$-vector space $V$, write $w(u)$ for the Hamming weight of $u \in \F_2^m$ and define the Walsh sum
+\[
+  W_a(x) := \sum_{i=1}^m (-1)^{a(x)_i} = m - 2 w(a(x)).
+\]
+Since $\sum_{x \in V} (-1)^{\varphi(x)}$ equals $|V|$ if $\varphi = 0$ and $0$ otherwise for any linear functional $\varphi : V \to \F_2$, expanding $W_a$ and $W_a^2$ yields
+\begin{equation}
+  \sum_{x \in V} W_a(x) \ge 0, \qquad \sum_{x \in V} W_a(x)^2 \ge m |V|.
+  \label{eq:walsh}
+\end{equation}
+For $x \in V$, let $S = \supp a(x)$ and let $b(y) = a(y)|_{S^c}$ be the residual projection onto the $m - w(a(x))$ coordinates outside $S$. Every $y \in V$ satisfies
+\begin{equation}
+  w(a(y)) + w(a(x + y)) = w(a(x)) + 2 w(b(y)).
+  \label{eq:res}
+\end{equation}
+If $0 < w(a(x)) < 2 d_{\min}$, then $\ker b = \{0, x\}$. Moreover, if a linear code $K \to \F_2^\ell$ contains $\one_\ell$ and every $z \in K \setminus \{0, \one_\ell\}$ has $W(z) = 0$, then $|K| \mid 2\ell$ (\texttt{Mu2Rank11.balanced}), since for any coordinate $i$ we have $\sum_{z \in K} W(z) (-1)^{z_i} = 2\ell$ while expanding $W(z)$ writes the sum as a sum of multiples of $|K|$.
+
+\begin{lemma}[\texttt{Mu2Rank11.no13}]
+\label{lem:no13}
+There is no even binary linear code of length $13$, dimension at least $5$, and minimum distance at least $6$.
+\end{lemma}
+
+\begin{proof}
+Suppose $D$ is such a code ($|D| \ge 32$). A word of weight $10$ has residual kernel of dimension at most $1$, impossible because only $3$ coordinates lie outside its support and $\dim D \ge 5$. For a word $x$ of weight $12$, the kernel $K$ of restriction to the single outside coordinate has $\dim K \ge 4$ ($|K| \ge 16$), and every $z \in K \setminus \{0, x\}$ has weight $6$ on $\supp x$ by \eqref{eq:res}, contradicting $|K| \mid 24$. Hence every nonzero word has weight $6$ or $8$, i.e., $W(x) \in \{1, -3\}$, so $W(x)^2 + 2W(x) = 3$. Summing over $D$ (with $13^2 + 2\cdot 13 - 3 = 192$) and applying \eqref{eq:walsh} gives $13 |D| \le 3 |D| + 192$, contradicting $|D| \ge 32$ (margin $128$).
+\end{proof}
+
+\begin{lemma}[\texttt{Mu2Rank11.no19}]
+\label{lem:no19}
+There is no even binary linear code of length $19$, dimension $10$, and minimum distance at least $6$.
+\end{lemma}
+
+\begin{proof}
+Suppose $C_0 \subseteq \F_2^{19}$ is such a code, and let $D = C_0^\perp$ ($\dim D = 9$, $|D| = 512$). Since $C_0$ is even, $\one \in D$. If $D$ contained a nonzero word $u$ of weight at most $6$, choosing a $6$-subset $s \supseteq \supp u$ would give $\rank(C_0|_s) \le 5$, so shortening $C_0$ on $s$ would produce an even $[13, \ge 5, \ge 6]_2$ code, contradicting Lemma~\ref{lem:no13}. By symmetry under adding $\one$, every $u \in D \setminus \{0, \one\}$ has weight in $\{7, 8, 9, 10, 11, 12\}$, hence $|W(u)| \le 5$ and $W(u)^4 \le 25 W(u)^2$.
+
+Because $C_0$ contains no word of weight $2$, distinct coordinates of $D$ have nonzero sum, giving $\sum_{u \in D} W(u)^2 = 19 \cdot 512$. Expanding
+\[
+  \sum_{u \in D} W(u)^4 = \sum_{i,j,k,l} \sum_{u \in D} (-1)^{u_i + u_j + u_k + u_l}
+\]
+and retaining only the diagonal pairings yields $\sum_{u \in D} W(u)^4 \ge (19^2 + 2 \cdot 19 \cdot 18) \cdot 512 = 1045 \cdot 512$. Comparing with the pointwise upper bound (where $0$ and $\one$ each exceed $25 W^2$ by $19^4 - 25 \cdot 19^2 = 121{,}296$) gives
+\[
+  1045 \cdot 512 \le \sum_{u \in D} W(u)^4 \le 25 \cdot 19 \cdot 512 + 2 \cdot 121{,}296,
+\]
+which fails by $49{,}248$.
+\end{proof}
+
+\begin{theorem}[\texttt{Mu2Rank11.fourDiv}, \texttt{bad24}, \texttt{bad28}, \texttt{allOne}, \texttt{codeDirect}]
+\label{thm:code32}
+Every even binary linear code $C$ of length $32$, dimension $11$, and minimum distance at least $12$ is doubly-even (all weights divisible by $4$) and contains the all-ones vector $\one$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1 (Divisibility by $4$).} If $x \in C$ had weight $14$, then by \eqref{eq:res} its residual code outside $\supp x$ would be $[18, 10, \ge 5]_2$; appending an overall parity bit would give an even $[19, 10, \ge 6]_2$ code, contradicting Lemma~\ref{lem:no19}. Thus $C$ has no word of weight $14$. If $x \in C$ had weight $18$, its residual code $B$ would be $[14, 10, \ge 3]_2$ with no word of weight $4$ (since \eqref{eq:res} would force $w(y) + w(x+y) = 26$, yielding a word of weight $14$); then the even subcode of $B$ would have parameters $[14, \ge 9, \ge 6]_2$, and shortening one coordinate would contradict Lemma~\ref{lem:no13}. If $x \in C$ had weight $22$, its residual code would be $[10, 10, \ge 1]_2 = \F_2^{10}$, which has a word of weight $2$, again forcing a word of weight $14$. Finally, if $w(x) \ge 26$, the kernel of projection onto the at most $6$ coordinates outside $\supp x$ has dimension at least $5$, so it contains some $y \notin \{0, x\}$; by \eqref{eq:res}, $w(y) + w(x+y) = w(x) \le 32$, placing both $w(y)$ and $w(x+y)$ in $[12, 20]$ where divisibility by $4$ is already proved, hence $4 \mid w(x)$.
+
+\emph{Step 2 (Exclusion of weights $28$ and $24$).} For $x \in C$ of weight $m$, split $y \in C$ as $a(y) = y|_{\supp x}$ and $b(y) = y|_{(\supp x)^c}$, and let $K = \ker b$. Since $C$ is doubly-even, \eqref{eq:res} forces $w(b(y))$ to be even for all $y \in C$, so $\rank b \le 31 - m$ and $\dim K \ge m - 20$.
+\begin{itemize}
+  \item If $m = 28$, then $\dim K \ge 8$ ($|K| \ge 256$). For $y \in K \setminus \{0, x\}$, $w(a(y)) + w(a(x+y)) = 28$ with both weights $\ge 12$ and divisible by $4$, so $w(a(y)) \in \{12, 16\}$ and $W_a(y)^2 = 16$. By \eqref{eq:walsh}, $28 |K| \le 16 |K| + 2(28^2 - 16)$, contradicting $|K| \ge 256$ (margin $1{,}536$).
+  \item If $m = 24$, then $\dim K \ge 4$ and every $y \in K \setminus \{0, x\}$ has $w(a(y)) = 12$ ($W_a(y) = 0$). By \texttt{balanced}, $|K| \mid 48$, so $|K| = 16$ ($\dim K = 4$) and $\im b$ equals the entire even-weight subspace of $\F_2^8$. Fix an outside coordinate $j_0$ and choose $y_1, \dots, y_8 \in C$ with $b(y_i) = e_i + e_{j_0}$. For $i = j$, $\sum_{z \in K} W_a(y_i + y_j + z)^2 = 2 \cdot 24^2$; for $i \ne j$, $b(y_i + y_j + z) = e_i + e_j$ has weight $2$, forcing $w(a(y_i + y_j + z)) \in \{10, 14\}$ and $W_a^2 = 16$. Thus
+  \[
+    \sum_{i=1}^8 \sum_{j=1}^8 \sum_{z \in K} W_a(y_i + y_j + z)^2
+    = 8 \cdot 2 \cdot 24^2 + 8 \cdot 7 \cdot 16^2 = 23{,}552.
+  \]
+  Expanding $W_a^2$ over coordinate pairs $(p, q)$ in $\supp x$ with $\chi_{p,q}(u) = (-1)^{u_p + u_q}$ yields
+  \[
+    \sum_{p, q} \biggl(\sum_{i=1}^8 \chi_{p,q}(y_i)\biggr)^{\!2} \biggl(\sum_{z \in K} \chi_{p,q}(z)\biggr)
+    \ge 24 \cdot 8^2 \cdot 16 = 24{,}576,
+  \]
+  contradicting $23{,}552$ by $1{,}024$.
+\end{itemize}
+
+\emph{Step 3 (Existence of $\one$).} If $\one \notin C$, then every nonzero word of $C$ has weight in $\{12, 16, 20\}$, so $W(x) \in \{8, 0, -8\}$ and $W(x)^3 - 64 W(x) = 0$ for all $x \in C \setminus \{0\}$. Summing over $C$ gives $32^3 - 64 \cdot 32 = 30{,}720$. Yet for any length-$32$ binary linear code, expanding $W(x)^2 = 32 + 2 \sum_{p < q} (-1)^{x_p + x_q}$ shows that $2|C| = 4{,}096$ divides $\sum_{x \in C} (W(x)^3 - 64 W(x))$ (\texttt{Mu2Rank11.cubed}), contradicting $30{,}720 \equiv 2{,}048 \pmod{4{,}096}$. Hence $\one \in C$.
+\end{proof}
+
+\begin{remark}[Sharpness of $N_2(11, 11) = 31$]
+The primitive binary BCH code $[31, 11, 11]_2$ (generator polynomial integer mask $1{,}451{,}733$, checked in \texttt{verify.py}) has parity extension $[32, 11, 12]_2$ with weight enumerator $1 + 496 z^{12} + 1054 z^{16} + 496 z^{20} + z^{32}$, showing that single-axis distance bounds cannot exceed $31$.
+\end{remark}
+
+\section{Proof of \texorpdfstring{$\mu_2(11) \ge 32$}{mu2(11) >= 32}}
+\label{sec:mu11}
+
+\begin{theorem}[\texttt{Mu2Rank11.mu2\_11\_ge32}]
+\label{thm:mu11}
+For every degree-$11$ field extension $E / \F_2$, every $r \in \mathbb{N}$, all $\F_2$-linear maps $a, b : E \to \F_2^r$, and all $u_1, \dots, u_r \in E$ satisfying
+\[
+  \sum_{i=1}^r (a(x)_i b(y)_i)\, u_i = xy \qquad \text{for all } x, y \in E,
+\]
+we have $r \ge 32$. Hence $\mu_2(11) \ge 32$.
+\end{theorem}
+
+\begin{proof}
+Suppose $r \le 31$. Padding with $31 - r$ zero coordinates yields a length-$31$ trilinear trace decomposition $\sum_{i=1}^{31} A_i(x) B_i(y) C_i(z) = \Tr_{E/\F_2}(xyz)$. By Section~\ref{sec:common}, each of $A, B, C : E \to \F_2^{31}$ has minimum weight at least $11$ on nonzero inputs. Appending an overall parity bit to each axis produces an even binary $[32, 11, \ge 12]_2$ code. By Theorem~\ref{thm:code32}, each parity-extended code is doubly-even and contains $\one_{32}$. Deleting the parity coordinate shows that each of $A, B, C$ contains $\one_{31}$ and has every weight congruent to $0$ or $3 \pmod 4$ (\texttt{Mu2Rank11.codeDirect}). Since $31 = 3 \cdot 11 - 2 \equiv 3 \pmod 4$, normalizing and applying Proposition~\ref{prop:orbit} with $p = 11$, $a = 1$, and $k_0 = 5$ gives $2^5 \equiv 1 \pmod{11}$, contradicting $32 \equiv 10 \pmod{11}$.
+\end{proof}
+
+\begin{remark}[Structure at $r = 32$]
+In any $32$-term decomposition of $\F_{2^{11}}$, the three axes cannot all be even-weight codes: if two axes were even, Theorem~\ref{thm:code32} would place $\one_{32}$ in both, forcing the third axis to take dot product $P(z)$ with $\one_{32}$ for a nonzero linear functional $P$, so the third axis must contain odd-weight words. Whether $\mu_2(11) = 32$ or $\mu_2(11) > 32$ remains open.
+\end{remark}
+
+\section{Tower Decompositions for Degrees 9 and 12 and Interpolation Cost Bounds}
+\label{sec:towers}
+
+\subsection{Flip-Free Tower Decompositions of Ranks 30 and 42}
+
+Let $K = \F_2[v]/(v^3 + v + 1) \cong \F_8$. Exhaustive exact-integer checks in \texttt{verify.py} verify that $T^3 + T + v$ (tested at all $8$ points of $K$) and $T^4 + T + 1$ (tested at all $8$ points and all $64$ monic quadratics over $K$) are irreducible over $K$, giving $L_9 = K[T]/(T^3 + T + v) \cong \F_{2^9}$ and $L_{12} = K[T]/(T^4 + T + 1) \cong \F_{2^{12}}$. Evaluating degree-$(d-1)$ polynomials over $K$ at $2d - 1$ points of $K$ ($d \in \{3, 4\}$), applying the symmetric $6$-term $\F_8$ multiplication formula (input masks $(1,2,4,3,5,6)$, outputs $(7,5,1,2,4,3)$), and reducing Lagrange interpolants modulo $T^d + T + c$ yields explicit symmetric binary decompositions of ranks $30$ for $\F_{2^9}$ and $42$ for $\F_{2^{12}}$. All $9^3 = 729$ and $12^3 = 1{,}728$ binary basis product identities and mask distinctness on all axes are formalized in \texttt{Mu2Rank11.TowerCheck.nine} and \texttt{twelve}.
+
+\begin{proposition}
+Any composition of a $(2d - 1)$-term outer multiplication over $K$ ($d \ge 2$) with a $6$-term multiplication of $K$ over $\F_2$ has pairwise distinct nonzero vectors on each binary axis and therefore admits no elementary flip move.
+\end{proposition}
+
+\begin{proof}
+Every axis of a $(2d - 1)$-term multiplication of a degree-$d$ extension of $K$ is a $[2d - 1, d, d]_K$ MDS code, so for $d \ge 2$ projection onto any two outer coordinates is surjective onto $K^2$; pulling back nonzero $\F_2$-linear functionals from distinct outer terms cannot coincide. Within one outer term, two equal binary columns in a $6$-term $\F_8$ decomposition would allow shortening on both positions to give a $[4, \ge 2, \ge 3]_2$ code, contradicting the Griesmer bound $3 + 2 = 5 > 4$.
+\end{proof}
+
+\subsection{Exact Integer Interpolation Menu Bounds}
+
+In the algebraic-curve interpolation framework of Chudnovsky--Chudnovsky \cite{Chudnovsky1988} and Shparlinski--Tsfasman--Vl\u{a}du\c{t} \cite{STV1992} (with higher-degree and multiplicity evaluations as in \cite{CenkOzbudak2010}), exact integer dynamic programming in \texttt{verify.py} over places of degrees $1\text{--}8$ on $\mathbb{P}^1$ and on binary elliptic curves of Frobenius trace $\tau \in \{-2,-1,0,1,2\}$ (with simple-place costs $(1,3,6,9,13,15,21,24)$, multiplicity factors $1,3,5$ for orders $1,2,3$, and degree targets $2n - 1$ for genus $0$ and $2n$ for genus $1$) produces Table~\ref{tab:interp}.
+
+\begin{table}[ht]
+\centering
+\caption{Exact integer dynamic-programming cost minima over the genus-$0$ and genus-$1$ place menus.}
+\label{tab:interp}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Function field menu & $n = 9$ & $n = 10$ & $n = 11$ & $n = 12$ \\
+\midrule
+Genus $0$ ($\mathbb{P}^1$) & $30$ & $35$ & $39$ & $44$ \\
+Genus $1$, $\tau = -2$ & $32$ & $37$ & $41$ & $46$ \\
+Genus $1$, $\tau = -1$ & $31$ & $35$ & $40$ & $44$ \\
+Genus $1$, $\tau = 0$ & $30$ & $34$ & $40$ & $45$ \\
+Genus $1$, $\tau = 1$ & $31$ & $35$ & $39$ & $43$ \\
+Genus $1$, $\tau = 2$ & $33$ & $38$ & $42$ & $47$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Formalization and Verification Summary}
+\label{sec:formal}
+
+{\emergencystretch=1em
+The declarations in Table~\ref{tab:lean} are formalized in Lean~4.37.1 with Mathlib~v4.37.1 (tag \texttt{v4.37.1}, commit \texttt{58f6e1ab}) and depend only on \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}; \texttt{verify.py} checks the finite computations in exact integer arithmetic.\par}
+
+\begin{table}[ht]
+\centering
+\caption{Summary of Lean~4.37.1 declarations, axiom dependencies, and formalization scope.}
+\label{tab:lean}
+\small
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.27\textwidth} >{\raggedright\arraybackslash}p{0.31\textwidth} >{\raggedright\arraybackslash}p{0.35\textwidth} @{}}
+\toprule
+Result & Lean~4.37.1 declaration & Axioms and scope \\
+\midrule
+Slice distance \& reciprocal \eqref{eq:recip} & \texttt{distance}, \texttt{basis\_slice}, \texttt{reciprocal} & Standard $3$ axioms; arbitrary finite field $L/k$ \\
+Defect rank \& frame bound \eqref{eq:frame} & \texttt{Common.splitDefect}, \texttt{compress}, \texttt{fixedRank}, \texttt{frameBound} & Standard $3$ axioms; Lean hypothesis \texttt{HLX k L} (proved in Section~\ref{sec:kneser}) \\
+Binary rank bound \eqref{eq:gram}--\eqref{eq:defect} & \texttt{Units.half}, \texttt{gram}, \texttt{defect\_bound} & Standard $3$ axioms; three axes containing $\one$ \\
+Divisible frame \& orbit \eqref{eq:orbit} & \texttt{Frame.threshold}, \texttt{orbit} & Standard $3$ axioms; divisible three-axis frames \\
+Even $[32,11,\ge 12]_2$ structure (Thm~\ref{thm:code32}) & \texttt{no13}, \texttt{no19}, \texttt{fourDiv}, \texttt{bad24}, \texttt{bad28}, \texttt{allOne}, \texttt{codeDirect} & Standard $3$ axioms; no hypotheses beyond even $[32,11,\ge 12]_2$ \\
+Lower bound $\mu_2(11) \ge 32$ (Thm~\ref{thm:mu11}) & \texttt{Mu2Rank11.mu2\_11\_ge32} & Standard $3$ axioms; no hypotheses \\
+Degrees $9$ and $12$ tower checks & \texttt{TowerCheck.nine}, \texttt{twelve} & \texttt{propext}, \texttt{Classical.choice}; basis equations and distinct masks \\
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+\section*{AI-Assistance Disclosure}
+
+This preprint has not been peer reviewed. Large language models (Claude Opus, Gemini, and GPT/Codex) were used in proof search, exact-integer verification, Lean~4 formalization, and drafting. K$\Lambda$RMA Research directed the research, set the verification standards, reviewed all results, and takes full responsibility for the content.
+
+\begin{thebibliography}{12}
+\raggedright
+
+\bibitem{Ballet2021}
+S.~Ballet, J.~Chaumine, J.~Pieltant, M.~Rambaud, H.~Randriambololona, and R.~Rolland,
+\emph{On the tensor rank of multiplication in finite extensions of finite fields and related issues in algebraic geometry},
+Russian Math.\ Surveys \textbf{76} (2021), no.~1, 29--89,
+\href{https://doi.org/10.1070/RM9928}{doi:10.1070/RM9928},
+\href{https://arxiv.org/abs/1906.07456}{arXiv:1906.07456}.
+
+\bibitem{BrockettDobkin1978}
+R.~W.~Brockett and D.~Dobkin,
+\emph{On the optimal evaluation of a set of bilinear forms},
+Linear Algebra Appl.\ \textbf{19} (1978), no.~3, 207--235,
+\href{https://doi.org/10.1016/0024-3795(78)90012-5}{doi:10.1016/0024-3795(78)90012-5}.
+
+\bibitem{CenkOzbudak2010}
+M.~Cenk and F.~\"{O}zbudak,
+\emph{On multiplication in finite fields},
+J.\ Complexity \textbf{26} (2010), no.~2, 172--186,
+\href{https://doi.org/10.1016/j.jco.2009.11.002}{doi:10.1016/j.jco.2009.11.002}.
+
+\bibitem{Chudnovsky1988}
+D.~V.~Chudnovsky and G.~V.~Chudnovsky,
+\emph{Algebraic complexities and algebraic curves over finite fields},
+J.\ Complexity \textbf{4} (1988), no.~4, 285--316,
+\href{https://doi.org/10.1016/0885-064X(88)90012-X}{doi:10.1016/0885-064X(88)90012-X}.
+
+\bibitem{CotardoZullo2026}
+G.~Cotardo and F.~Zullo,
+\emph{Symmetric tensor decompositions over finite fields},
+\href{https://arxiv.org/abs/2605.12295}{arXiv:2605.12295} (2026).
+
+\bibitem{Dumas2026}
+J.-G.~Dumas, S.~Lia, and J.~Sheekey,
+\emph{Computational explorations on semifields},
+\href{https://arxiv.org/abs/2602.09577}{arXiv:2602.09577} (2026).
+
+\bibitem{EliahouLecouvey2009}
+S.~Eliahou and C.~Lecouvey,
+\emph{On linear versions of some addition theorems},
+Linear Multilinear Algebra \textbf{57} (2009), no.~8, 759--775,
+\href{https://doi.org/10.1080/03081080802018083}{doi:10.1080/03081080802018083},
+\href{https://arxiv.org/abs/0802.3523}{arXiv:0802.3523}.
+
+\bibitem{Grassl2007}
+M.~Grassl,
+\emph{Bounds on the minimum distance of linear codes and quantum codes},
+\url{https://www.codetables.de} (accessed 2026-12-30).
+
+\bibitem{HouLeungXiang2002}
+X.-D.~Hou, K.~H.~Leung, and Q.~Xiang,
+\emph{A generalization of an addition theorem of Kneser},
+J.\ Number Theory \textbf{97} (2002), no.~1, 1--9,
+\href{https://doi.org/10.1006/jnth.2002.2793}{doi:10.1006/jnth.2002.2793}.
+
+\bibitem{KMW2026}
+K.~Khoruzhii, J.~Moosbauer, and I.~Wood,
+\emph{Bilinear complexity of $\mathrm{GF}(2^7)$ multiplication is 21},
+\url{https://lemmata.iol.berlin/gf128-rank/} (2026).
+
+\bibitem{Montgomery2005}
+P.~L.~Montgomery,
+\emph{Five, six, and seven-term Karatsuba-like formulae},
+IEEE Trans.\ Comput.\ \textbf{54} (2005), no.~3, 362--369,
+\href{https://doi.org/10.1109/TC.2005.49}{doi:10.1109/TC.2005.49}.
+
+\bibitem{STV1992}
+I.~Shparlinski, M.~Tsfasman, and S.~Vl\u{a}du\c{t},
+\emph{Curves with many points and multiplication in finite fields},
+in \emph{Coding Theory and Algebraic Geometry} (Luminy, 1991),
+Lecture Notes in Math.\ \textbf{1518}, Springer, Berlin, 1992, pp.~145--169,
+\href{https://doi.org/10.1007/BFb0087999}{doi:10.1007/BFb0087999}.
+
+\end{thebibliography}
+
+\end{document}
